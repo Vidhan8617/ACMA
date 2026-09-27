@@ -6,5 +6,6 @@ opencv-python
 speechrecognition
 joblib
 numpy
-nltk
+nltkgoogle-genai
+python-dotenv
 moviepy

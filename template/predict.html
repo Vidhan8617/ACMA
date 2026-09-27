@@ -7,6 +7,7 @@
   <link rel="shortcut icon" href="../static/img/cc_white.png" type="image/x-icon" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="../static/styles/style.css" />
+
   <style>
     .dropbox {
       display: flex;
@@ -15,26 +16,36 @@
       align-items: center;
       min-height: 60vh;
     }
-    .btn-use-now {
-      transition: all 0.3s ease;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-      background-color: white;
+
+    .card {
+      background: #fff;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
       color: black;
-      font-weight: 600;
+      padding: 32px;
+      max-width: 800px;
+      width: 100%;
+      text-align: center;
     }
-    .btn-use-now:hover {
-      background-color: #f0f0f0;
-      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+
+    .input-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      max-width: 750px;
+      background-color: #ffffff;
+      border-radius: 24px;
+      padding-right: 125px;
+      border: 1px solid #cccccc;
+      min-height: 70px;
     }
-    .btn-use-now:active {
-      transform: scale(0.95);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-    }
+
     #textInput {
       flex-grow: 1;
-      border: 1px #cccccc;
+      border: none;
       outline: none;
-      padding: 12px 24px 12px 16px;
+      padding: 14px 20px;
       font-size: 1rem;
       border-radius: 24px;
       background-color: #ffffff;
@@ -42,191 +53,544 @@
       resize: none;
       min-height: 48px;
     }
+
     #fileInput {
       display: none;
     }
-    .input-container {
-      position: relative;
-      display: flex;
-      align-items: center;
-      width: 100%;
-      max-width: 600px;
-      background-color: #ffffff;
-      border-radius: 24px;
-      padding-right: 48px;
-      border: 1px solid #cccccc;
-      /* box-shadow: inset 0 0 0 1px #000000; */
-    }
+
     .file-upload-icon {
       position: absolute;
-      right: 12px;
+      right: 105px;
       cursor: pointer;
-      color: #7a7a7a;
-      width: 24px;
-      height: 24px;
+      color: #777;
+      width: 30px;
+      height: 30px;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: color 0.3s ease;
     }
+
     .file-upload-icon:hover {
-      color: #555555;
+      color: #000;
     }
+
     .analyze-button {
-      margin-left: 16px;
+      position: absolute;
+      right: 8px;
       padding: 12px 24px;
       border-radius: 24px;
-      background-color: #000000;
-      color: #ffffff;
+      background-color: #000;
+      color: #fff;
       font-weight: 600;
       cursor: pointer;
       border: none;
-      transition: background-color 0.3s ease;
+      transition: all 0.2s ease;
     }
+
     .analyze-button:hover {
-      background-color: #000000d3;
+      background-color: #222;
     }
+
+    .analyze-button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    #loading {
+      margin-top: 20px;
+      color: #000;
+    }
+
     #result {
-      margin-top: 16px;
-      color: black;
-      max-width: 600px;
+      margin-top: 24px;
+      text-align: left;
       word-wrap: break-word;
     }
-    #loading {
-      margin-top: 16px;
-      color: black;
-    }
-    .card {
-      background: #fff;
-      border-radius: 15px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-      color: black;
-      padding: 32px;
-      max-width: 700px;
-      width: 100%;
-      text-align: center;
-    }
-</style>
 
-  <script src="../static/scripts/script.js"></script>
+    .result-card {
+      background: #f7f7f7;
+      border-radius: 12px;
+      padding: 22px;
+      border: 1px solid #e5e5e5;
+    }
+
+    .result-row {
+      margin-bottom: 10px;
+    }
+
+    .toxic {
+      color: #dc2626;
+      font-weight: 700;
+    }
+
+    .non-toxic {
+      color: #16a34a;
+      font-weight: 700;
+    }
+
+    .neutral {
+      color: #444;
+      font-weight: 700;
+    }
+
+    .image-preview {
+      max-width: 300px;
+      max-height: 250px;
+      object-fit: contain;
+      border-radius: 12px;
+      margin: 20px auto;
+      display: none;
+    }
+
+    .file-name {
+      font-size: 13px;
+      color: #666;
+      margin-top: 8px;
+      display: none;
+    }
+
+    .clear-file {
+      display: none;
+      margin-top: 8px;
+      font-size: 13px;
+      color: #dc2626;
+      cursor: pointer;
+    }
+
+    .clear-file:hover {
+      text-decoration: underline;
+    }
+  </style>
 </head>
+
 <body class="bg-white text-black min-h-screen m-0 p-0 overflow-x-hidden font-sans">
-  <!-- Header Section -->
-  <header class="bg-black body-font">
-    <div class="container mx-auto flex flex-wrap p-5 flex-col md:flex-row items-center">
-      <a class="flex title-font font-medium items-center text-white mb-4 md:mb-0" href="./predict.html">
-        <img class="h-8 mr-2 logo" src="../static/img/cc_white.png" alt="" />
-        <span class="ml-3 text-xl">AI Content Moderation Analysis (ACMA)</span>
+
+<header class="bg-black body-font">
+  <div class="container mx-auto flex flex-wrap p-5 flex-col md:flex-row items-center">
+
+    <a
+      class="flex title-font font-medium items-center text-white mb-4 md:mb-0"
+      href="./predict.html"
+    >
+      <img
+        class="h-8 mr-2 logo"
+        src="../static/img/cc_white.png"
+        alt=""
+      />
+
+      <span class="ml-3 text-xl">
+        AI Content Moderation Analysis (ACMA) — Vidhan
+      </span>
+    </a>
+
+    <nav class="md:ml-auto flex flex-wrap items-center text-base justify-center">
+      <a
+        class="mr-5 text-gray-400 hover:text-white transition duration-300"
+        href="./index.html"
+      >
+        Home
       </a>
-      <nav class="md:ml-auto flex flex-wrap items-center text-base justify-center">
-        <a class="mr-5 text-gray-400 hover:text-white transition duration-300" href="./index.html">Home</a>
-        <a class="mr-5 text-gray-400 hover:text-white transition duration-300" href="./aboutus.html">About Us</a>
-        <!-- <a class="mr-5 hover:text-gray-400 transition duration-300" href="./predict.html">Classify</a> -->
-      </nav>
-    </div>
-  </header>
 
-  <!-- Main Content -->
-  <div class="container mx-auto p-10">
-    <div class="dropbox">
-      <div class="card">
-        <h2 class="text-3xl font-bold text-black mb-6">Content Moderation Tool</h2>
-        <p class="text-black mb-6">Analyze text, images, audio, or videos for toxicity and inappropriate content.</p>
+      <a
+        class="mr-5 text-gray-400 hover:text-white transition duration-300"
+        href="./aboutus.html"
+      >
+        About Us
+      </a>
+    </nav>
 
-        <div class="input-container">
-          <textarea id="textInput" placeholder="Write or paste your text here..."></textarea>
-          <input type="file" id="fileInput" name="file" accept="" />
-          <label for="fileInput" class="file-upload-icon" title="Upload file" tabindex="0" role="button" aria-label="Upload file">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6" viewBox="0 0 24 24">
-              <path d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
-            </svg>
-          </label>
-          <button class="analyze-button" onclick="detectToxicity()">Analyze</button>
-        </div>
+  </div>
+</header>
 
-        <div id="result"></div>
-        <div id="loading" class="hidden animate-spin">Analyzing...</div>
+<div class="container mx-auto p-10">
+
+  <div class="dropbox">
+
+    <div class="card">
+
+      <h2 class="text-3xl font-bold text-black mb-6">
+        Content Moderation Tool
+      </h2>
+
+      <p class="text-black mb-6">
+        Analyze text and images for toxicity and inappropriate content.
+      </p>
+
+      <div class="input-container">
+
+        <textarea
+          id="textInput"
+          placeholder="Write or paste your text here..."
+        ></textarea>
+
+        <input
+          type="file"
+          id="fileInput"
+          name="file"
+          accept="image/jpeg,image/png,image/webp,image/gif"
+        />
+
+        <label
+          for="fileInput"
+          class="file-upload-icon"
+          title="Upload image"
+          tabindex="0"
+          role="button"
+          aria-label="Upload image"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="w-6 h-6"
+            viewBox="0 0 24 24"
+          >
+            <path d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+          </svg>
+        </label>
+
+        <button
+          id="analyzeButton"
+          class="analyze-button"
+          onclick="analyzeContent()"
+        >
+          Analyze
+        </button>
+
       </div>
+
+      <div id="fileName" class="file-name"></div>
+
+      <div
+        id="clearFile"
+        class="clear-file"
+        onclick="clearFile()"
+      >
+        Remove image
+      </div>
+
+      <img
+        id="imagePreview"
+        class="image-preview"
+        alt="Selected image preview"
+      />
+
+      <div
+        id="loading"
+        class="hidden"
+      >
+        Analyzing...
+      </div>
+
+      <div id="result"></div>
+
     </div>
+
   </div>
 
-  <!-- Footer -->
-  <footer class="text-white body-font bg-black">
-    <div class="container px-5 py-8 mx-auto flex items-center sm:flex-row flex-col">
-      <a class="flex title-font font-medium items-center md:justify-start justify-center text-white" href="./index.html">
-        <img class="h-8 mr-2 logo" src="../static/img/cc_white.png" alt="" />
-        <span class="ml-3 text-xl">AI Content Moderation Analysis (ACMA)</span>
-      </a>
-      <p class="text-sm sm:ml-auto sm:pl-4 sm:py-2 sm:mt-0 mt-4">
-        © 2023 - Present — @HAAA
-      </p>
-      <!-- <span class="inline-flex sm:ml-auto sm:mt-0 mt-4 justify-center sm:justify-start">
-        <a class="text-white">
-          <svg fill="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="w-5 h-5" viewBox="0 0 24 24">
-            <path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z" />
-          </svg>
-        </a>
-        <a class="ml-3 text-white">
-          <svg fill="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="w-5 h-5" viewBox="0 0 24 24">
-            <path d="M23 3a10.9 10.9 0 01-3.14 1.53 4.48 4.48 0 00-7.86 3v1A10.66 10.66 0 013 4s-4 9 5 13a11.64 11.64 0 01-7 2c9 5 20 0 20-11.5a4.5 4.5 0 00-.08-.83A7.72 7.72 0 0023 3z" />
-          </svg>
-        </a>
-        <a class="ml-3 text-white">
-          <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="w-5 h-5" viewBox="0 0 24 24">
-            <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-            <path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37zm1.5-4.87h.01" />
-          </svg>
-        </a>
-        <a class="ml-3 text-white">
-          <svg fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="0" class="w-5 h-5" viewBox="0 0 24 24 24">
-            <path stroke="none" d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z" />
-            <circle cx="4" cy="4" r="2" stroke="none" />
-          </svg>
-        </a> -->
+</div>
+
+<footer class="text-white body-font bg-black">
+
+  <div class="container px-5 py-8 mx-auto flex items-center sm:flex-row flex-col">
+
+    <a
+      class="flex title-font font-medium items-center md:justify-start justify-center text-white"
+      href="./index.html"
+    >
+
+      <img
+        class="h-8 mr-2 logo"
+        src="../static/img/cc_white.png"
+        alt=""
+      />
+
+      <span class="ml-3 text-xl">
+        AI Content Moderation Analysis (ACMA) — Vidhan
       </span>
+
+    </a>
+
+    <p class="text-sm sm:ml-auto sm:pl-4 sm:py-2 sm:mt-0 mt-4">
+      © 2026 - Present — Vidhan
+    </p>
+
+  </div>
+
+</footer>
+
+<script>
+
+const textInput = document.getElementById("textInput");
+const fileInput = document.getElementById("fileInput");
+const analyzeButton = document.getElementById("analyzeButton");
+const loadingDiv = document.getElementById("loading");
+const resultDiv = document.getElementById("result");
+const imagePreview = document.getElementById("imagePreview");
+const fileName = document.getElementById("fileName");
+const clearFileButton = document.getElementById("clearFile");
+
+fileInput.addEventListener("change", function() {
+
+  const file = this.files[0];
+
+  if (!file) {
+    clearFile();
+    return;
+  }
+
+  if (!file.type.startsWith("image/")) {
+    alert("Please select an image file.");
+    clearFile();
+    return;
+  }
+
+  textInput.value = "";
+
+  fileName.textContent = "Selected: " + file.name;
+  fileName.style.display = "block";
+
+  clearFileButton.style.display = "block";
+
+  const reader = new FileReader();
+
+  reader.onload = function(e) {
+    imagePreview.src = e.target.result;
+    imagePreview.style.display = "block";
+  };
+
+  reader.readAsDataURL(file);
+});
+
+function clearFile() {
+
+  fileInput.value = "";
+  imagePreview.src = "";
+  imagePreview.style.display = "none";
+  fileName.textContent = "";
+  fileName.style.display = "none";
+  clearFileButton.style.display = "none";
+
+}
+
+async function analyzeContent() {
+
+  const text = textInput.value.trim();
+  const file = fileInput.files.length > 0
+    ? fileInput.files[0]
+    : null;
+
+  if (!text && !file) {
+
+    resultDiv.innerHTML = `
+      <div class="result-card">
+        <p class="text-red-600 font-semibold">
+          Please enter text or upload an image.
+        </p>
+      </div>
+    `;
+
+    return;
+  }
+
+  if (text && file) {
+
+    resultDiv.innerHTML = `
+      <div class="result-card">
+        <p class="text-red-600 font-semibold">
+          Please enter text OR upload an image, not both.
+        </p>
+      </div>
+    `;
+
+    return;
+  }
+
+  analyzeButton.disabled = true;
+  analyzeButton.textContent = "Analyzing...";
+  loadingDiv.classList.remove("hidden");
+  resultDiv.innerHTML = "";
+
+  const formData = new FormData();
+
+  if (file) {
+    formData.append("file", file);
+  } else {
+    formData.append("text", text);
+  }
+
+  try {
+
+    const response = await fetch("/detect_toxicity", {
+      method: "POST",
+      body: formData
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Request failed.");
+    }
+
+    displayResult(data);
+
+  } catch (error) {
+
+    resultDiv.innerHTML = `
+      <div class="result-card">
+        <p class="text-red-600 font-semibold">
+          Error: ${escapeHtml(error.message)}
+        </p>
+      </div>
+    `;
+
+  } finally {
+
+    loadingDiv.classList.add("hidden");
+    analyzeButton.disabled = false;
+    analyzeButton.textContent = "Analyze";
+
+  }
+}
+
+function displayResult(data) {
+
+  if (data.type === "image") {
+
+    const decisionClass =
+      data.toxicity_result === "Toxic"
+        ? "toxic"
+        : data.toxicity_result === "Non-Toxic"
+        ? "non-toxic"
+        : "neutral";
+
+    resultDiv.innerHTML = `
+      <div class="result-card">
+
+        <div class="result-row">
+          <strong>File:</strong>
+          ${escapeHtml(data.filename)}
+        </div>
+
+        <div class="result-row">
+          <strong>Final Decision:</strong>
+          <span class="${decisionClass}">
+            ${escapeHtml(data.toxicity_result)}
+          </span>
+        </div>
+
+        <div class="result-row">
+          <strong>Category:</strong>
+          ${escapeHtml(data.category)}
+        </div>
+
+        <div class="result-row">
+          <strong>Gemini Confidence:</strong>
+          ${(Number(data.gemini_confidence) * 100).toFixed(2)}%
+        </div>
+
+        <div class="result-row">
+          <strong>Explanation:</strong>
+          ${escapeHtml(data.explanation)}
+        </div>
+
+        <div class="result-row">
+          <strong>AI Status:</strong>
+          ${data.gemini_available ? "Gemini Analysis" : "Gemini Unavailable"}
+        </div>
+
+      </div>
+    `;
+
+    return;
+  }
+
+  const decisionClass =
+    data.toxicity_result === "Toxic"
+      ? "toxic"
+      : "non-toxic";
+
+  resultDiv.innerHTML = `
+    <div class="result-card">
+
+      <div class="result-row">
+        <strong>Text:</strong>
+        ${escapeHtml(data.text)}
+      </div>
+
+      <div class="result-row">
+        <strong>Final Decision:</strong>
+        <span class="${decisionClass}">
+          ${escapeHtml(data.toxicity_result)}
+        </span>
+      </div>
+
+      <div class="result-row">
+        <strong>ML Prediction:</strong>
+        ${escapeHtml(data.ml_prediction)}
+      </div>
+
+      <div class="result-row">
+        <strong>ML Confidence:</strong>
+        ${(Number(data.ml_confidence) * 100).toFixed(2)}%
+      </div>
+
+      <div class="result-row">
+        <strong>Sentiment:</strong>
+        ${escapeHtml(data.sentiment)}
+      </div>
+
+      <div class="result-row">
+        <strong>Category:</strong>
+        ${escapeHtml(data.category)}
+      </div>
+
+      <div class="result-row">
+        <strong>Gemini Confidence:</strong>
+        ${(Number(data.gemini_confidence) * 100).toFixed(2)}%
+      </div>
+
+      <div class="result-row">
+        <strong>Explanation:</strong>
+        ${escapeHtml(data.explanation)}
+      </div>
+
+      <div class="result-row">
+        <strong>AI Status:</strong>
+        ${data.gemini_available ? "Gemini Analysis" : "Gemini Unavailable"}
+      </div>
+
     </div>
-  </footer>
+  `;
+}
 
-  <script>
-    function detectToxicity() {
-      const text = document.getElementById("textInput").value;
-      const fileInput = document.getElementById("fileInput");
-      const file = fileInput.files.length > 0 ? fileInput.files[0] : null;
+function escapeHtml(value) {
 
-      const formData = new FormData();
-      formData.append("text", text);
-      if (file) {
-        formData.append("file", file);
-      }
-      fetch("/detect_toxicity", {
-        method: "POST",
-        body: formData,
-      })
-        .then((response) => response.json())
-        .then((data) => {
-          displayResult(data);
-        })
-        .catch((error) => console.error("Error:", error));
-    }
+  const div = document.createElement("div");
 
-    function displayResult(data) {
-      let resultDiv = document.getElementById("result");
-      resultDiv.innerHTML = "";
+  div.textContent = value ?? "";
 
-      if (data.error) {
-        resultDiv.innerHTML = `<p class="text-red-300">Error: ${data.error}</p>`;
-      } else {
-        resultDiv.innerHTML = `
-                <p class="mb-2"><strong>Text:</strong> ${data.text}</p>
-                <p class="text-lg font-semibold ${
-                  data.toxicity_result.includes("Toxic") ||
-                  data.toxicity_result.includes("Cannot")
-                    ? "text-red-300"
-                    : "text-green-300"
-                }"><strong>Toxicity Result:</strong> ${data.toxicity_result}</p>
-            `;
-      }
-    }
-  </script>
+  return div.innerHTML;
+}
+
+textInput.addEventListener("keydown", function(event) {
+
+  if (
+    event.key === "Enter" &&
+    !event.shiftKey
+  ) {
+
+    event.preventDefault();
+    analyzeContent();
+
+  }
+
+});
+
+</script>
+
 </body>
 </html>
