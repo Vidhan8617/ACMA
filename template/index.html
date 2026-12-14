@@ -1,183 +1,68 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Content Moderation</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" />
-    <link rel="shortcut icon" href="../static/img/cc_white.png" type="image/x-icon" />
-    <style>
-        /* Custom styles for black & white theme */
-        body {
-            background-color: #ffffff;
-            color: #000000;
-        }
-        .btn-use-now {
-            transition: all 0.3s ease;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-            background-color: #000000;
-            color: #ffffff;
-            font-weight: 600;
-            padding: 0.75rem 2rem;
-            border-radius: 0.5rem;
-            display: inline-block;
-            text-decoration: none;
-        }
-        .btn-use-now:hover {
-            background-color: #333333;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-        }
-        .btn-use-now:active {
-            transform: scale(0.95);
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-        }
-        header {
-            background-color: #000000;
-            color: #ffffff;
-        }
-        header a {
-            color: #ffffff;
-        }
-        header a:hover {
-            color: #cccccc;
-        }
-        nav a {
-            transition: color 0.3s ease;
-        }
-        section h1, section h2, section h3 {
-            color: #000000;
-        }
-        section p {
-            color: #222222;
-        }
-        .bg-green-100 {
-            background-color: #f0f0f0 !important;
-        }
-        .text-green-500 {
-            color: #000000 !important;
-        }
-        .bg-white {
-            background-color: #ffffff !important;
-        }
-        .text-gray-700, .text-gray-600 {
-            color: #000000 !important;
-        }
-        .bg-gray-200 {
-            background-color: #000000 !important;
-        }
-        footer {
-            background-color: #000000;
-            color: #ffffff;
-        }
-        footer a {
-            color: #ffffff;
-        }
-        footer a:hover {
-            color: #cccccc;
-        }
-        .shadow-md {
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        }
-        .rounded-lg {
-            border-radius: 0.75rem;
-        }
-    </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Content-Moderation</title>
+<link rel="shortcut icon" href="../static/img/cc_white.png" type="image/x-icon" />
+<style>
+:root{--bg:#0d100e;--panel:#141816;--card:#1b201d;--line:#272e29;--txt:#f2f5f3;--mut:#8b948e;--lime:#b7f34a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg) radial-gradient(700px 320px at 100% 0,rgba(34,197,94,.16),transparent) no-repeat;color:var(--txt);font-family:Inter,system-ui,sans-serif;min-height:100vh}
+.side{position:fixed;inset:0 auto 0 0;width:240px;background:var(--panel);border-right:1px solid var(--line);padding:20px 16px;display:flex;flex-direction:column;gap:6px;z-index:10}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px;line-height:1.3;color:var(--txt);text-decoration:none;margin-bottom:24px}
+.brand img{height:28px}
+.lbl{font-size:12px;color:var(--mut);margin:8px 10px}
+.nav{padding:10px 12px;border-radius:10px;color:var(--mut);text-decoration:none;font-size:14px;transition:.2s}
+.nav:hover{color:var(--txt);background:var(--card)}
+.nav.on{background:var(--lime);color:#0d100e;font-weight:600}
+.main{margin-left:240px;padding:20px 28px 40px}
+.top{display:flex;justify-content:space-between;color:var(--mut);font-size:13px;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:24px}
+.top b{color:var(--txt);font-weight:500}
+h1.t{font-size:26px;font-weight:600;margin:0 0 6px}
+.grid{display:grid;gap:16px}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1fr 1fr}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.hero{background:linear-gradient(135deg,#1d3a1c,#16211a 60%);border-color:#2f4a2c}
+.btn{background:var(--lime);color:#0d100e;font-weight:600;padding:12px 26px;border-radius:999px;text-decoration:none;display:inline-block;border:0;cursor:pointer;transition:.2s}
+.btn:hover{filter:brightness(1.1)}
+.mut{color:var(--mut);line-height:1.6}
+.ic{width:42px;height:42px;border-radius:12px;background:rgba(183,243,74,.12);color:var(--lime);display:grid;place-items:center;margin-bottom:14px}
+.ic svg{width:22px;height:22px}
+h3{margin:0 0 6px;font-size:16px;font-weight:600}
+footer{margin-left:240px;padding:20px 28px;border-top:1px solid var(--line);color:var(--mut);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+img.pic{width:100%;border-radius:14px;display:block}
+@media(max-width:820px){.side{position:static;width:auto;flex-direction:row;flex-wrap:wrap;align-items:center}.main,footer{margin-left:0}.g3,.g2{grid-template-columns:1fr}.lbl{display:none}.brand{margin:0 auto 0 0}}
+.hero-in{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center}.hero h2{font-size:34px;line-height:1.2;margin:0 0 14px}.sm{font-size:15px;color:var(--lime);margin:0 0 10px}@media(max-width:820px){.hero-in{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
-    <!-- Header Section -->
-    <header class="bg-black fixed w-full top-0 left-0 z-50 py-5 flex flex-wrap items-center justify-between px-5">
-        <a class="flex items-center text-xl font-medium text-white" href="./index.html">
-            <img class="h-8 mr-2" src="../static/img/cc_white.png" alt="Logo" />
-            AI Content Moderation Analysis (ACMA)
-        </a>
-        <nav class="md:ml-auto flex items-center space-x-5 text-white">
-            <!-- <a class="hover:text-gray-400" href="./index.html">Home</a> -->
-            <a class="text-gray-400 hover:text-white" href="./aboutus.html">About Us</a>
-            <a class="text-gray-400 hover:text-white" href="./predict.html">Classify</a>
-        </nav>
-    </header>
-
-    <!-- Home page main image Section -->
-    <section class="container mx-auto px-5 py-24 flex flex-col md:flex-row items-center">
-        <div class="md:w-1/2 md:pr-12 mb-8 md:mb-0">
-            <h1 class="text-2xl font-medium mb-4">If <i>Ethical & Safe Environment</i> is your priority !</h1>
-            <h1 class="text-4xl font-medium mb-4">Choose our advanced </br>AI Content Moderation Analysis (ACMA)</h1>
-            <p class="leading-relaxed mb-8">Online moderation systems enforce community rules, legal compliance, and ethical standards while respecting privacy and freedom of expression.</p>
-            <a href="predict.html" class="btn-use-now">Use Now</a>
-        </div>
-        <div class="md:w-1/2">
-            <img class="w-full rounded-lg" src="../static/img/content_flag.jpg" alt="Hero Image" />
-        </div>
-    </section>
-
-    <!-- Features -->
-    <section class="container mx-auto px-5 py-20">
-        <h2 class="text-3xl font-medium mb-12 text-center">Why Use Content Moderation System?</h2>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
-            <div class="flex flex-col items-center">
-                <div class="w-20 h-20 flex items-center justify-center rounded-full bg-green-100 mb-5">
-                    <svg class="w-10 h-10 text-green-500" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M8.25 3v1.5M4.5 8.25H3m18 0h-1.5M4.5 12H3m18 0h-1.5m-15 3.75H3m18 0h-1.5M8.25 19.5V21M12 3v1.5m0 15V21m3.75-18v1.5m0 15V21m-9-1.5h10.5a2.25 2.25 0 002.25-2.25V6.75a2.25 2.25 0 00-2.25-2.25H6.75A2.25 2.25 0 004.5 6.75v10.5a2.25 2.25 0 002.25 2.25zm.75-12h9v9h-9v-9z"/>
-                    </svg>
-                </div>
-                <h3 class="text-lg font-medium mb-3">Upholding Community Guidelines</h3>
-                <p class="text-gray-700 text-center">Enforce platform-specific rules for a respectful online environment.</p>
-            </div>
-            <div class="flex flex-col items-center">
-                <div class="w-20 h-20 flex items-center justify-center rounded-full bg-green-100 mb-5">
-                    <svg class="w-10 h-10 text-green-500" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z"/>
-                    </svg>
-                </div>
-                <h3 class="text-lg font-medium mb-3">Maintain Safety</h3>
-                <p class="text-gray-700 text-center">Ensure a secure online environment by monitoring and controlling content.</p>
-            </div>
-            <div class="flex flex-col items-center">
-                <div class="w-20 h-20 flex items-center justify-center rounded-full bg-green-100 mb-5">
-                    <svg class="w-10 h-10 text-green-500" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
-                    </svg>
-                </div>
-                <h3 class="text-lg font-medium mb-3">Ethical Standards</h3>
-                <p class="text-gray-700 text-center">Adhere to principles of fairness, impartiality, and privacy in content moderation.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer>
-        <div class="container mx-auto py-8 px-5 flex flex-col sm:flex-row items-center bg-black text-white">
-            <a class="flex items-center justify-center sm:justify-start mb-4 sm:mb-0" href="./index.html">
-                <img class="h-8 mr-2" src="../static/img/cc_white.png" alt="Logo" />
-                <span class="text-xl">AI Content Moderation Analysis (ACMA)</span>
-            </a>
-            <p class="text-sm sm:ml-auto sm:pl-4 sm:py-2 sm:mt-0 mt-4">
-                &copy; 2023 - Present — <a>@Vidhan</a>
-            </p>
-            <!-- <div class="inline-flex sm:ml-auto sm:mt-0 mt-4 justify-center sm:justify-start space-x-4">
-                <a href="#" class="text-white">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
-                        <path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"></path>
-                    </svg>
-                </a>
-                <a href="#" class="text-white">
-                    <svg class="w-5 h-5" fill="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
-                        <path d="M23 3a10.9 10.9 0 01-3.14 1.53 4.48 4.48 0 00-7.86 3v1A10.66 10.66 0 013 4s-4 9 5 13a11.64 11.64 0 01-7 2c9 5 20 0 20-11.5a4.5 4.5 0 00-.08-.83A7.72 7.72 0 0023 3z"></path>
-                    </svg>
-                </a>
-                <a href="#" class="text-white">
-                    <svg class="w-5 h-5" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="0" viewBox="0 0 24 24 24">
-                        <path stroke="none" d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"></path>
-                        <circle cx="4" cy="4" r="2" stroke="none"></circle>
-                    </svg>
-                </a>
-                <a href="#" class="text-white">
-                    <svg class="w-5 h-5" fill="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24 24">
-                        <path d="M12 22s8-4.5 8-10V5l-8-3-8 3v7c0 5.5 8 10 8 10z"></path>
-                    </svg>
-                </a>
-            </div> -->
-        </div>
-    </footer>
+<aside class="side">
+  <a class="brand" href="/"><img src="../static/img/cc_white.png" alt="Logo" />ACMA</a>
+  <div class="lbl">Menu</div>
+  <a class="nav on" href="/">Home</a>
+  <a class="nav " href="./predict.html">Classify</a>
+  <a class="nav " href="./aboutus.html">About Us</a>
+</aside>
+<main class="main">
+  <div class="top"><span>Dashboards / <b>Overview</b></span><span>ACMA</span></div>
+  <section class="card hero" style="padding:32px;margin-bottom:16px">
+    <div class="hero-in">
+      <div>
+        <p class="sm">If <i>Ethical &amp; Safe Environment</i> is your priority!</p>
+        <h2>Choose our advanced AI Content Moderation Analysis (ACMA)</h2>
+        <p class="mut" style="margin-bottom:24px">Online moderation systems enforce community rules, legal compliance, and ethical standards while respecting privacy and freedom of expression.</p>
+        <a href="predict.html" class="btn">Use Now</a>
+      </div>
+      <img class="pic" src="../static/img/content_flag.jpg" alt="Hero Image" />
+    </div>
+  </section>
+  <h1 class="t" style="font-size:20px;margin:24px 0 14px">Why Use Content Moderation System?</h1>
+  <div class="grid g3">
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg></div><h3>Upholding Community Guidelines</h3><p class="mut">Enforce platform-specific rules for a respectful online environment.</p></div>
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg></div><h3>Maintain Safety</h3><p class="mut">Ensure a secure online environment by monitoring and controlling content.</p></div>
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg></div><h3>Ethical Standards</h3><p class="mut">Adhere to principles of fairness, impartiality, and privacy in content moderation.</p></div>
+  </div>
+</main>
+<footer><span>AI Content Moderation Analysis (ACMA)</span><span>&copy; 2026  — Vidhan Ayachit </span></footer>
 </body>
 </html>
