@@ -1,71 +1,1493 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Content-Moderation</title>
-<link rel="shortcut icon" href="../static/img/cc_white.png" type="image/x-icon" />
-<style>
-:root{--bg:#0d100e;--panel:#141816;--card:#1b201d;--line:#272e29;--txt:#f2f5f3;--mut:#8b948e;--lime:#b7f34a}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg) radial-gradient(700px 320px at 100% 0,rgba(34,197,94,.16),transparent) no-repeat;color:var(--txt);font-family:Inter,system-ui,sans-serif;min-height:100vh}
-.side{position:fixed;inset:0 auto 0 0;width:240px;background:var(--panel);border-right:1px solid var(--line);padding:20px 16px;display:flex;flex-direction:column;gap:6px;z-index:10}
-.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px;line-height:1.3;color:var(--txt);text-decoration:none;margin-bottom:24px}
-.brand img{height:28px}
-.lbl{font-size:12px;color:var(--mut);margin:8px 10px}
-.nav{padding:10px 12px;border-radius:10px;color:var(--mut);text-decoration:none;font-size:14px;transition:.2s}
-.nav:hover{color:var(--txt);background:var(--card)}
-.nav.on{background:var(--lime);color:#0d100e;font-weight:600}
-.main{margin-left:240px;padding:20px 28px 40px}
-.top{display:flex;justify-content:space-between;color:var(--mut);font-size:13px;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:24px}
-.top b{color:var(--txt);font-weight:500}
-h1.t{font-size:26px;font-weight:600;margin:0 0 6px}
-.grid{display:grid;gap:16px}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1fr 1fr}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
-.hero{background:linear-gradient(135deg,#1d3a1c,#16211a 60%);border-color:#2f4a2c}
-.btn{background:var(--lime);color:#0d100e;font-weight:600;padding:12px 26px;border-radius:999px;text-decoration:none;display:inline-block;border:0;cursor:pointer;transition:.2s}
-.btn:hover{filter:brightness(1.1)}
-.mut{color:var(--mut);line-height:1.6}
-.ic{width:42px;height:42px;border-radius:12px;background:rgba(183,243,74,.12);color:var(--lime);display:grid;place-items:center;margin-bottom:14px}
-.ic svg{width:22px;height:22px}
-h3{margin:0 0 6px;font-size:16px;font-weight:600}
-footer{margin-left:240px;padding:20px 28px;border-top:1px solid var(--line);color:var(--mut);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
-img.pic{width:100%;border-radius:14px;display:block}
-@media(max-width:820px){.side{position:static;width:auto;flex-direction:row;flex-wrap:wrap;align-items:center}.main,footer{margin-left:0}.g3,.g2{grid-template-columns:1fr}.lbl{display:none}.brand{margin:0 auto 0 0}}
-.hero-in{display:grid;grid-template-columns:1fr 1.2fr;gap:28px;align-items:center}.hero h2{font-size:30px;line-height:1.25;margin:0 0 14px}@media(max-width:820px){.hero-in{grid-template-columns:1fr}}.feat{display:flex;align-items:center;gap:14px;font-weight:500}.feat .ic{margin:0}
-</style>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>About ACMA | Project Architecture</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <style>
+
+        :root {
+            --bg: #f8f8f3;
+            --white: #ffffff;
+            --primary: #3545ed;
+            --navy: #151b36;
+            --text: #161a2b;
+            --muted: #687087;
+            --border: #e1e4ed;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: "Inter", Arial, sans-serif;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .container {
+            width: min(1160px, 92%);
+            margin: auto;
+        }
+
+        header {
+            width: min(1160px, 92%);
+            margin: auto;
+            height: 88px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 27px;
+            font-weight: 800;
+            letter-spacing: -1.5px;
+        }
+
+        .logo svg {
+            width: 34px;
+            height: 34px;
+        }
+
+        nav {
+            display: flex;
+            gap: 35px;
+        }
+
+        nav a {
+            padding: 10px 0;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--muted);
+        }
+
+        nav .active,
+        nav a:hover {
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .nav-button {
+            background: var(--navy);
+            color: white;
+            border-radius: 10px;
+            padding: 13px 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .nav-button:hover {
+            background: var(--primary);
+        }
+
+        em {
+            font-family: Georgia, serif;
+            font-weight: 400;
+            color: var(--primary);
+        }
+
+        p {
+            color: var(--muted);
+            line-height: 1.8;
+        }
+
+        /* HERO */
+
+        .hero {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 70px;
+            align-items: center;
+            padding: 95px 0;
+        }
+
+        .label {
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 18px;
+        }
+
+        .hero h1 {
+            font-size: clamp(50px, 6vw, 78px);
+            line-height: 1.05;
+            letter-spacing: -4px;
+            margin-bottom: 25px;
+        }
+
+        .hero p {
+            font-size: 17px;
+            margin-bottom: 30px;
+        }
+
+        .button {
+            display: inline-flex;
+            gap: 22px;
+            padding: 16px 23px;
+            background: var(--primary);
+            color: white;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .button:hover {
+            transform: translateY(-3px);
+            background: #2635ca;
+        }
+
+        /* CONTEXT EXAMPLE */
+
+        .example {
+            background: var(--primary);
+            color: white;
+            border-radius: 28px;
+            padding: 42px;
+            transform: rotate(2deg);
+            box-shadow: 0 25px 55px #3545ed25;
+        }
+
+        .example small {
+            color: #d4d9ff;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .example h3 {
+            font-family: Georgia, serif;
+            font-size: 32px;
+            font-weight: 400;
+            margin: 23px 0 12px;
+            line-height: 1.3;
+        }
+
+        .example p {
+            color: #e3e6ff;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .example hr {
+            border: none;
+            height: 1px;
+            background: #ffffff45;
+            margin: 30px 0;
+        }
+
+        /* GENERAL SECTIONS */
+
+        .section {
+            padding: 75px 0;
+            border-top: 1px solid var(--border);
+        }
+
+        .section h2 {
+            font-size: clamp(34px, 4vw, 50px);
+            letter-spacing: -2px;
+            margin-bottom: 20px;
+        }
+
+        .description {
+            max-width: 780px;
+            font-size: 16px;
+        }
+
+        /* COMPARISON TABLE */
+
+        .table-wrapper {
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            overflow-x: auto;
+            background: white;
+            margin-top: 35px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 690px;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background: var(--navy);
+            color: white;
+            padding: 21px;
+            font-size: 14px;
+        }
+
+        td {
+            padding: 21px;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+            line-height: 1.7;
+            color: #535b72;
+            vertical-align: top;
+        }
+
+        td:first-child {
+            color: var(--text);
+            font-weight: 600;
+            width: 23%;
+        }
+
+        td:last-child {
+            color: #2739ae;
+            background: #f6f7ff;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* ARCHITECTURE FLOW */
+
+        .architecture {
+            background: var(--navy);
+            padding: 55px;
+            border-radius: 30px;
+            margin: 15px 0 70px;
+            color: white;
+        }
+
+        .architecture .label {
+            color: #aeb8ff;
+        }
+
+        .architecture h2 {
+            font-size: clamp(32px, 4vw, 46px);
+            letter-spacing: -2px;
+        }
+
+        .architecture > p {
+            max-width: 700px;
+            color: #c1c7df;
+            margin-top: 18px;
+        }
+
+        .flow {
+            margin: 45px auto 15px;
+            max-width: 850px;
+            text-align: center;
+        }
+
+        .flow-box {
+            padding: 22px;
+            background: #252e52;
+            border: 1px solid #424e79;
+            border-radius: 15px;
+            max-width: 430px;
+            margin: auto;
+        }
+
+        .flow-box strong {
+            display: block;
+            font-size: 19px;
+        }
+
+        .flow-box small {
+            display: block;
+            color: #c0c9eb;
+            margin-top: 9px;
+            line-height: 1.6;
+        }
+
+        .tier {
+            background: #3545ed;
+            border-color: #6674ff;
+        }
+
+        .tier small {
+            color: #e4e7ff;
+        }
+
+        .arrow {
+            color: #9daaff;
+            font-size: 27px;
+            margin: 13px 0;
+        }
+
+        .branches {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .branch {
+            border-radius: 14px;
+            padding: 22px 15px;
+            line-height: 1.7;
+        }
+
+        .branch strong {
+            display: block;
+            font-size: 18px;
+            margin-top: 8px;
+        }
+
+        .allow {
+            background: #123e39;
+            color: #8aefc5;
+        }
+
+        .check {
+            background: #333d78;
+            color: #d4d9ff;
+        }
+
+        .block {
+            background: #50283b;
+            color: #ffabb5;
+        }
+
+        .flow-note {
+            color: #b8c1dd;
+            font-size: 13px;
+            margin-top: 25px;
+            line-height: 1.8;
+        }
+
+        /* MODEL CARDS */
+
+        .model-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+            margin-top: 35px;
+        }
+
+        .model-card {
+            padding: 30px;
+            border-radius: 20px;
+            background: white;
+            border: 1px solid var(--border);
+            transition: 0.25s;
+        }
+
+        .model-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 35px #23377512;
+        }
+
+        .model-card small {
+            color: var(--primary);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.3px;
+        }
+
+        .model-card h3 {
+            font-size: 24px;
+            letter-spacing: -1px;
+            margin: 15px 0;
+        }
+
+        .model-card p {
+            font-size: 14px;
+        }
+
+        .model-link {
+            display: inline-block;
+            margin-top: 18px;
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .model-card code {
+            display: block;
+            background: #f0f2fa;
+            color: #4e5882;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 17px;
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        /* TECHNOLOGIES */
+
+        .tech-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        .tech {
+            border: 1px solid var(--border);
+            background: white;
+            border-radius: 12px;
+            padding: 14px 21px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* ROADMAP */
+
+        .roadmap {
+            margin-top: 40px;
+        }
+
+        .phase {
+            display: grid;
+            grid-template-columns: 65px 1fr auto;
+            align-items: center;
+            gap: 25px;
+            padding: 27px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .phase-number {
+            width: 52px;
+            height: 52px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: #e7eaff;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .phase h3 {
+            font-size: 19px;
+            margin-bottom: 8px;
+        }
+
+        .phase p {
+            font-size: 14px;
+        }
+
+        .status {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 9px 16px;
+            border-radius: 30px;
+            white-space: nowrap;
+        }
+
+        .current {
+            background: #e1e6ff;
+            color: #3545ed;
+        }
+
+        .planned {
+            background: #e9eaf0;
+            color: #626b85;
+        }
+
+        /* FINAL SECTION */
+
+        .final {
+            text-align: center;
+            padding: 65px 0 100px;
+        }
+
+        .final h2 {
+            font-size: clamp(36px, 5vw, 58px);
+            letter-spacing: -2px;
+            margin-bottom: 25px;
+        }
+
+        footer {
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 13px;
+            color: var(--muted);
+            padding: 25px 0;
+        }
+
+        @media(max-width: 800px) {
+
+            .hero {
+                grid-template-columns: 1fr;
+                padding: 60px 0;
+                gap: 35px;
+            }
+
+            .hero h1 {
+                letter-spacing: -2.5px;
+            }
+
+            .example {
+                transform: none;
+                padding: 28px;
+            }
+
+            .nav-button {
+                display: none;
+            }
+
+            nav {
+                gap: 16px;
+            }
+
+            nav a {
+                font-size: 12px;
+            }
+
+            .logo {
+                font-size: 22px;
+            }
+
+            .logo svg {
+                width: 27px;
+            }
+
+            .section {
+                padding: 55px 0;
+            }
+
+            .model-grid,
+            .branches {
+                grid-template-columns: 1fr;
+            }
+
+            .architecture {
+                padding: 26px;
+            }
+
+            .phase {
+                grid-template-columns: 48px 1fr;
+                gap: 15px;
+            }
+
+            .phase-number {
+                width: 44px;
+                height: 44px;
+            }
+
+            .status {
+                grid-column: 2;
+                justify-self: start;
+            }
+
+        }
+
+    </style>
+
 </head>
+
+
 <body>
-<aside class="side">
-  <a class="brand" href="/"><img src="../static/img/cc_white.png" alt="Logo" />ACMA</a>
-  <div class="lbl">Menu</div>
-  <a class="nav " href="/">Home</a>
-  <a class="nav " href="./predict.html">Classify</a>
-  <a class="nav on" href="./aboutus.html">About Us</a>
-</aside>
-<main class="main">
-  <div class="top"><span>Dashboards / <b>About Us</b></span><span>ACMA</span></div>
-  <section class="card hero" style="padding:32px;margin-bottom:16px">
-    <div class="hero-in">
-      <img class="pic" alt="robotimg" src="../static/img/ai_chip.png" />
-      <div>
-        <h2>ACMA maintains a safe, ethical environment</h2>
-        <p class="mut">At this site we will ensure the post you made is safe for online environment. It helps to build a safe online environment. Efficiently moderate your content with our AI based system</p>
-      </div>
-    </div>
-  </section>
-  <section class="card" style="margin-bottom:16px">
-    <h3 style="font-size:20px;margin-bottom:10px">Our Vision</h3>
-    <p class="mut">The vision of a content moderation system is to maintain online safety by monitoring and controlling user-generated content while upholding community guidelines, legal compliance, and privacy rights. It leverages a combination of algorithms and human moderators, fosters transparency, and evolves to meet emerging challenges while respecting free speech and user privacy.</p>
-  </section>
-  <h1 class="t" style="font-size:20px;margin:24px 0 14px">Our Features</h1>
-  <div class="grid g2">
-    <div class="card feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg></div>User Safety</div>
-    <div class="card feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg></div>Community Guidelines</div>
-    <div class="card feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg></div>Privacy and Ethics</div>
-    <div class="card feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg></div>Machine Learning and AI</div>
-  </div>
+
+
+<header>
+
+    <a href="/" class="logo">
+
+        <svg viewBox="0 0 36 36" aria-hidden="true">
+
+            <path fill="#3545ed"
+                  d="M0 33 14 3h8L8 33zm13 0
+                  11-23 12 23h-9l-3-7-3 7z"/>
+
+        </svg>
+
+        ACMA
+
+    </a>
+
+    <nav>
+
+        <a href="/">Home</a>
+
+        <a href="/predict.html">Classify</a>
+
+        <a href="/aboutus.html" class="active">About Us</a>
+
+    </nav>
+
+    <a href="/predict.html" class="nav-button">
+
+        Open Classifier ↗
+
+    </a>
+
+</header>
+
+
+<main class="container">
+
+
+    <!-- PROJECT INTRODUCTION -->
+
+    <section class="hero">
+
+        <div>
+
+            <div class="label">
+
+                About the project
+
+            </div>
+
+            <h1>
+
+                Understanding
+
+                <em>context.</em>
+
+            </h1>
+
+            <p>
+
+                AI Content Moderation Analysis (ACMA) is a
+                capstone project focused on detecting harmful,
+                offensive and inappropriate content across
+                digital communication platforms.
+
+            </p>
+
+            <p>
+
+                The project explores how transformer models,
+                computer vision and multimodal analysis can
+                work together to support safer conversations.
+
+            </p>
+
+            <a href="/predict.html?example=quote"
+               class="button">
+
+                Try an example →
+
+            </a>
+
+        </div>
+
+
+        <div class="example">
+
+            <small>SAME WORD • DIFFERENT INTENT</small>
+
+            <h3>
+
+                “You're an idiot.”
+
+            </h3>
+
+            <p>
+
+                A direct personal insult.
+
+            </p>
+
+            <hr>
+
+            <h3>
+
+                “He called me an idiot.
+                How do I report it?”
+
+            </h3>
+
+            <p>
+
+                A person reporting harassment and
+                asking for help.
+
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- PROJECT EVOLUTION -->
+
+    <section class="section">
+
+        <div class="label">
+
+            Project evolution
+
+        </div>
+
+        <h2>
+
+            How ACMA has <em>evolved.</em>
+
+        </h2>
+
+        <p class="description">
+
+            The initial implementation used traditional
+            machine learning and external AI services.
+
+            The upgraded architecture introduces local
+            transformer models, conditional processing
+            and a foundation for multimodal moderation.
+
+        </p>
+
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>Component</th>
+
+                        <th>Initial ACMA</th>
+
+                        <th>Upgraded / Planned ACMA</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr>
+
+                        <td>Text classification</td>
+
+                        <td>TF-IDF and ML classifier</td>
+
+                        <td>Fine-tuned DistilBERT</td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>Contextual analysis</td>
+
+                        <td>Gemini API</td>
+
+                        <td>Qwen3Guard-Gen-0.6B</td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>Architecture</td>
+
+                        <td>ML prediction followed by Gemini</td>
+
+                        <td>Conditional two-tier architecture</td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>Image moderation</td>
+
+                        <td>Gemini API</td>
+
+                        <td>Gemini currently, ViT and OCR planned</td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>Audio moderation</td>
+
+                        <td>Unavailable</td>
+
+                        <td>Whisper and text moderation planned</td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>Video moderation</td>
+
+                        <td>Unavailable</td>
+
+                        <td>VideoMAE and frame analysis planned</td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>Moderation decisions</td>
+
+                        <td>Toxic / Non-Toxic</td>
+
+                        <td>Allow / Block / Review</td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>External dependency</td>
+
+                        <td>Gemini for text and images</td>
+
+                        <td>Local text inference, Gemini for images</td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>Model improvement</td>
+
+                        <td>Manual model updates</td>
+
+                        <td>Moderator-based retraining planned</td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- TWO TIER ARCHITECTURE -->
+
+    <section class="architecture" id="architecture">
+
+        <div class="label">
+
+            System architecture
+
+        </div>
+
+        <h2>
+
+            Two-tier text moderation
+
+        </h2>
+
+        <p>
+
+            Running a generative model for every incoming
+            message can increase processing time and GPU
+            usage. ACMA first screens text with a smaller
+            classifier and selectively escalates messages
+            for contextual analysis.
+
+        </p>
+
+
+        <div class="flow">
+
+            <div class="flow-box">
+
+                <strong>User Input</strong>
+
+                <small>
+
+                    Incoming message or extracted text
+
+                </small>
+
+            </div>
+
+            <div class="arrow">↓</div>
+
+            <div class="flow-box tier">
+
+                <strong>Tier 1 — DistilBERT</strong>
+
+                <small>
+
+                    Initial toxicity classification
+
+                </small>
+
+            </div>
+
+            <div class="arrow">↓</div>
+
+            <div class="flow-box">
+
+                <strong>Risk Assessment</strong>
+
+                <small>
+
+                    Evaluate toxicity score and
+                    contextual exceptions
+
+                </small>
+
+            </div>
+
+            <div class="arrow">↓</div>
+
+
+            <div class="branches">
+
+                <div class="branch allow">
+
+                    Below 15%
+
+                    <strong>ALLOW</strong>
+
+                </div>
+
+                <div class="branch check">
+
+                    15% – 90% or exception
+
+                    <strong>TIER 2</strong>
+
+                </div>
+
+                <div class="branch block">
+
+                    Above 90%
+
+                    <strong>BLOCK</strong>
+
+                </div>
+
+            </div>
+
+
+            <div class="arrow">↓</div>
+
+            <div class="flow-box tier">
+
+                <strong>Tier 2 — Qwen3Guard</strong>
+
+                <small>
+
+                    Contextual safety analysis for
+                    escalated messages
+
+                </small>
+
+            </div>
+
+            <div class="arrow">↓</div>
+
+
+            <div class="branches">
+
+                <div class="branch allow">
+
+                    Safe
+
+                    <strong>ALLOW</strong>
+
+                </div>
+
+                <div class="branch check">
+
+                    Controversial
+
+                    <strong>REVIEW</strong>
+
+                </div>
+
+                <div class="branch block">
+
+                    Unsafe
+
+                    <strong>BLOCK</strong>
+
+                </div>
+
+            </div>
+
+
+            <p class="flow-note">
+
+                The 15% and 90% thresholds are experimental.
+                Quoted text, non-ASCII characters and long
+                inputs may trigger Tier 2 regardless of score.
+                Failed model checks require manual review.
+
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- MODELS -->
+
+    <section class="section" id="models">
+
+        <div class="label">
+
+            Model selection
+
+        </div>
+
+        <h2>
+
+            Models behind <em>ACMA.</em>
+
+        </h2>
+
+        <p class="description">
+
+            Each model has a specific responsibility within
+            the moderation pipeline. The modular architecture
+            allows individual components to be evaluated
+            and upgraded independently.
+
+        </p>
+
+
+        <div class="model-grid">
+
+
+            <article class="model-card">
+
+                <small>TEXT • TIER 01</small>
+
+                <h3>DistilBERT</h3>
+
+                <p>
+
+                    A lightweight transformer with approximately
+                    66 million parameters. The selected checkpoint
+                    is fine-tuned for binary toxicity classification
+                    and runs on the CPU.
+
+                </p>
+
+                <code>martin-ha/toxic-comment-model</code>
+
+                <a class="model-link"
+                   href="https://huggingface.co/martin-ha/toxic-comment-model"
+                   target="_blank"
+                   rel="noopener noreferrer">
+
+                    View model ↗
+
+                </a>
+
+            </article>
+
+
+            <article class="model-card">
+
+                <small>TEXT • TIER 02</small>
+
+                <h3>Qwen3Guard</h3>
+
+                <p>
+
+                    A 0.6-billion-parameter safety model
+                    that evaluates potentially harmful
+                    content and returns safety classifications
+                    and violation categories.
+
+                </p>
+
+                <code>Qwen/Qwen3Guard-Gen-0.6B</code>
+
+                <a class="model-link"
+                   href="https://huggingface.co/Qwen/Qwen3Guard-Gen-0.6B"
+                   target="_blank"
+                   rel="noopener noreferrer">
+
+                    View model ↗
+
+                </a>
+
+            </article>
+
+
+            <article class="model-card">
+
+                <small>IMAGE • CURRENT</small>
+
+                <h3>Gemini</h3>
+
+                <p>
+
+                    The existing image moderation module
+                    uses Gemini to evaluate uploaded images,
+                    identify possible violations and provide
+                    explanations.
+
+                </p>
+
+                <code>Google Gemini API</code>
+
+            </article>
+
+
+            <article class="model-card">
+
+                <small>IMAGE • PLANNED</small>
+
+                <h3>Vision Transformer + OCR</h3>
+
+                <p>
+
+                    A local image classification model will
+                    screen explicit content. PaddleOCR will
+                    extract text from memes and screenshots
+                    for additional moderation.
+
+                    Separate visual safety checks will be
+                    required for violence and other categories.
+
+                </p>
+
+                <code>Falconsai/nsfw_image_detection</code>
+
+                <a class="model-link"
+                   href="https://huggingface.co/Falconsai/nsfw_image_detection"
+                   target="_blank"
+                   rel="noopener noreferrer">
+
+                    View model ↗
+
+                </a>
+
+            </article>
+
+
+            <article class="model-card">
+
+                <small>AUDIO • PLANNED</small>
+
+                <h3>Whisper</h3>
+
+                <p>
+
+                    Speech recognition will convert spoken
+                    conversations into timestamped text.
+                    The existing moderation pipeline will
+                    then analyze the transcript.
+
+                </p>
+
+                <code>openai/whisper-small</code>
+
+                <a class="model-link"
+                   href="https://huggingface.co/openai/whisper-small"
+                   target="_blank"
+                   rel="noopener noreferrer">
+
+                    View model ↗
+
+                </a>
+
+            </article>
+
+
+            <article class="model-card">
+
+                <small>VIDEO • PLANNED</small>
+
+                <h3>VideoMAE</h3>
+
+                <p>
+
+                    VideoMAE will provide activity recognition
+                    across video frames. Its predictions will
+                    be combined with visual moderation and
+                    audio transcription.
+
+                </p>
+
+                <code>MCG-NJU/videomae-base-finetuned-kinetics</code>
+
+                <a class="model-link"
+                   href="https://huggingface.co/MCG-NJU/videomae-base-finetuned-kinetics"
+                   target="_blank"
+                   rel="noopener noreferrer">
+
+                    View model ↗
+
+                </a>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- TECHNOLOGY STACK -->
+
+    <section class="section">
+
+        <div class="label">
+
+            Development
+
+        </div>
+
+        <h2>
+
+            Technology <em>stack.</em>
+
+        </h2>
+
+        <p class="description">
+
+            ACMA uses a Python backend and a browser-based
+            interface. PyTorch provides model inference
+            with NVIDIA CUDA acceleration when available.
+
+        </p>
+
+        <div class="tech-list">
+
+            <span class="tech">Python</span>
+
+            <span class="tech">Flask</span>
+
+            <span class="tech">PyTorch</span>
+
+            <span class="tech">Hugging Face</span>
+
+            <span class="tech">Transformers</span>
+
+            <span class="tech">NVIDIA CUDA</span>
+
+            <span class="tech">Gemini API</span>
+
+            <span class="tech">HTML5</span>
+
+            <span class="tech">CSS3</span>
+
+            <span class="tech">JavaScript</span>
+
+        </div>
+
+    </section>
+
+
+    <!-- ROADMAP -->
+
+    <section class="section">
+
+        <div class="label">
+
+            Future scope
+
+        </div>
+
+        <h2>
+
+            What's next for <em>ACMA?</em>
+
+        </h2>
+
+
+        <div class="roadmap">
+
+            <div class="phase">
+
+                <div class="phase-number">01</div>
+
+                <div>
+
+                    <h3>Two-tier text moderation</h3>
+
+                    <p>
+
+                        Integrate DistilBERT and Qwen3Guard,
+                        evaluate predictions and calibrate
+                        moderation thresholds.
+
+                    </p>
+
+                </div>
+
+                <span class="status current">
+
+                    In testing
+
+                </span>
+
+            </div>
+
+
+            <div class="phase">
+
+                <div class="phase-number">02</div>
+
+                <div>
+
+                    <h3>Local image moderation</h3>
+
+                    <p>
+
+                        Introduce vision transformers, OCR
+                        and joint image-text contextual analysis.
+
+                    </p>
+
+                </div>
+
+                <span class="status planned">
+
+                    Planned
+
+                </span>
+
+            </div>
+
+
+            <div class="phase">
+
+                <div class="phase-number">03</div>
+
+                <div>
+
+                    <h3>Audio and video moderation</h3>
+
+                    <p>
+
+                        Integrate speech recognition, frame
+                        analysis and temporal activity detection.
+
+                    </p>
+
+                </div>
+
+                <span class="status planned">
+
+                    Planned
+
+                </span>
+
+            </div>
+
+
+            <div class="phase">
+
+                <div class="phase-number">04</div>
+
+                <div>
+
+                    <h3>Human-in-the-loop learning</h3>
+
+                    <p>
+
+                        Store verified moderator corrections
+                        and periodically fine-tune classifiers
+                        after evaluating their performance.
+
+                    </p>
+
+                </div>
+
+                <span class="status planned">
+
+                    Planned
+
+                </span>
+
+            </div>
+
+
+            <div class="phase">
+
+                <div class="phase-number">05</div>
+
+                <div>
+
+                    <h3>Chatbot integration</h3>
+
+                    <p>
+
+                        Connect ACMA to a chatbot using a
+                        unified backend moderation API that
+                        evaluates messages and attachments
+                        before delivery.
+
+                    </p>
+
+                </div>
+
+                <span class="status planned">
+
+                    Planned
+
+                </span>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- PROJECT INFORMATION -->
+
+    <section class="final">
+
+        <h2>
+
+            Explore <em>ACMA.</em>
+
+        </h2>
+
+        <a href="/predict.html" class="button">
+
+            Analyze Content →
+
+        </a>
+
+        <a href="https://github.com/Vidhan8617/ACMA"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="button"
+           style="background:#151b36;margin:10px">
+
+            GitHub Repository ↗
+
+        </a>
+
+    </section>
+
+
 </main>
-<footer><span>AI Content Moderation Analysis (ACMA)</span><span>&copy; 2026  — Vidhan Ayachit</span></footer>
+
+
+<footer class="container">
+
+    <span>AI Content Moderation Analysis (ACMA)</span>
+
+    <span>© 2026 Vidhan Ayachit</span>
+
+</footer>
+
+
 </body>
+
 </html>
