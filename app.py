@@ -6,6 +6,8 @@ import base64
 import math
 import sys
 import time
+from image_moderator import analyze_image
+from PIL import Image
 from functools import lru_cache
 from threading import Lock
 
@@ -22,7 +24,7 @@ def load_model(name):
     cls = AutoModelForCausalLM if name == GUARD else AutoModelForSequenceClassification
     print("Loading", name, "on", "CUDA" if gpu else "CPU", flush=True)
     tok = AutoTokenizer.from_pretrained(name)
-    model = cls.from_pretrained(name, torch_dtype=torch.float16 if gpu else torch.float32)
+    model = cls.from_pretrained(name, dtype=torch.float16 if gpu else torch.float32)
     return tok, model.to("cuda" if gpu else "cpu").eval()
 
 def screen(text):
@@ -321,20 +323,7 @@ load_dotenv()
 app = Flask(__name__, template_folder="template")
 app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
 
-gemini_client = None
-if key := os.getenv("GEMINI_API_KEY"):
-    try:
-        from google import genai
-        gemini_client = genai.Client(api_key=key)
-    except Exception:
-        app.logger.warning("Image service unavailable. Check google-genai and GEMINI_API_KEY.")
 
-ALLOWED_IMAGE_TYPES = {
-    "image/jpeg",
-    "image/png",
-    "image/webp",
-    "image/gif"
-}
 
 @app.route("/")
 def home():
@@ -348,158 +337,112 @@ def predict():
 def aboutus():
     return render_template("aboutus.html")
 
-def clean_json_response(text):
-    text = text.strip()
-    text = re.sub(r"```json", "", text, flags=re.IGNORECASE)
-    text = re.sub(r"```", "", text)
-    text = text.strip()
- 
-    start = text.find("{")
-    end = text.rfind("}")
-
-    if start != -1 and end != -1:
-        text = text[start:end + 1]
-
-    return text
-
-def classify_image_with_gemini(file):
-    if not gemini_client:
-        return {
-            "available": False,
-            "decision": "Unable to Analyze",
-            "category": "Gemini unavailable",
-            "confidence": 0.0,
-            "explanation": "Gemini API key is not configured."
-        }
-
-    mime_type = file.mimetype
-
-    if mime_type not in ALLOWED_IMAGE_TYPES:
-        return {
-            "available": False,
-            "decision": "Unable to Analyze",
-            "category": "Unsupported Image",
-            "confidence": 0.0,
-            "explanation": "Please upload a JPG, PNG, WEBP, or GIF image."
-        }
-
-    try:
-        image_bytes = file.read()
-
-        if not image_bytes:
-            return {
-                "available": False,
-                "decision": "Unable to Analyze",
-                "category": "Empty File",
-                "confidence": 0.0,
-                "explanation": "The uploaded image is empty."
-            }
-
-        image_data = base64.b64encode(image_bytes).decode("utf-8")
-
-        prompt = """
-You are an AI content moderation system.
-
-Analyze the uploaded image for potentially harmful, abusive, hateful, violent, sexual, threatening, or inappropriate content.
-
-Consider:
-- Harassment or bullying
-- Insults or abusive content
-- Hate-related content
-- Threats or violence
-- Graphic or disturbing content
-- Sexual or inappropriate content
-- Dangerous or illegal activity
-- Offensive text visible inside the image
-- Non-harmful or normal content
-
-Return ONLY valid JSON in exactly this format:
-
-{
-    "decision": "Toxic" or "Non-Toxic",
-    "category": "Harassment" or "Insult" or "Threat" or "Hate" or "Violence" or "Sexual" or "Graphic" or "Dangerous" or "Other" or "None",
-    "confidence": number between 0 and 1,
-    "explanation": "short explanation"
-}
-
-Do not add markdown or any text outside the JSON.
-"""
-
-        response = gemini_client.interactions.create(
-            model="gemini-3.5-flash-lite",
-            input=[
-                {
-                    "type": "text",
-                    "text": prompt
-                },
-                {
-                    "type": "image",
-                    "data": image_data,
-                    "mime_type": mime_type
-                }
-            ]
-        )
-
-        result_text = clean_json_response(response.output_text)
-        result = json.loads(result_text)
-
-        return {
-            "available": True,
-            "decision": result.get("decision", "Non-Toxic"),
-            "category": result.get("category", "None"),
-            "confidence": float(result.get("confidence", 0.0)),
-            "explanation": result.get(
-                "explanation",
-                "No explanation provided."
-            )
-        }
-
-    except Exception as e:
-        print("Gemini image error:", str(e))
-
-        return {
-            "available": False,
-            "decision": "Unable to Analyze",
-            "category": "Gemini error",
-            "confidence": 0.0,
-            "explanation": "Image analysis failed. Please try another image."
-        }
 
 @app.route("/detect_toxicity", methods=["POST"])
 def detect_toxicity():
-    data = request.get_json(silent=True) if request.is_json else request.form
-    if not isinstance(data, dict) or not isinstance(data.get("text", ""), str):
-        return jsonify(error="Expected a text string."), 400
+
+    data = (
+        request.get_json(silent=True)
+        if request.is_json
+        else request.form
+    )
+
+    if (
+        not isinstance(data, dict)
+        or not isinstance(data.get("text", ""), str)
+    ):
+
+        return jsonify({
+            "error": "Expected a text string."
+        }), 400
+
     text = data.get("text", "").strip()
+
     file = request.files.get("file")
 
+    force = str(
+        data.get("force_guard", "")
+    ).lower() in ("1", "true")
+
+    # =====================================
+    # IMAGE MODERATION
+    # =====================================
+
     if file and file.filename:
-        if not file.mimetype.startswith("image/"):
+
+        try:
+
+            image_result = analyze_image(
+                file,
+                moderate,
+                force
+            )
+
+            return jsonify(image_result)
+
+        except (
+            OSError,
+            ValueError,
+            Image.DecompressionBombError
+        ):
+
             return jsonify({
-                "error": "Only image files are supported right now."
+                "error": (
+                    "Please upload a valid still image "
+                    "up to 12 megapixels."
+                )
             }), 400
 
-        image_result = classify_image_with_gemini(file)
+        except Exception:
 
-        return jsonify({
-            "type": "image",
-            "filename": file.filename,
-            "toxicity_result": image_result["decision"],
-            "gemini_available": image_result["available"],
-            "category": image_result["category"],
-            "gemini_confidence": image_result["confidence"],
-            "explanation": image_result["explanation"]
-        })
+            app.logger.exception(
+                "Image moderation failed"
+            )
+
+            return jsonify({
+
+                "type": "image",
+
+                "action": "review",
+
+                "toxicity_result": "REVIEW",
+
+                "explanation": (
+                    "Image analysis failed. "
+                    "Manual review required."
+                )
+
+            }), 500
+
+    # =====================================
+    # TEXT MODERATION
+    # =====================================
 
     if not text:
+
         return jsonify({
-            "error": "Please enter text or upload an image."
+
+            "error": "Enter text or upload an image."
+
         }), 400
 
     if len(text) > 4096:
-        return jsonify(error="Please submit at most 4096 characters."), 400
-    return jsonify(type="text", text=text, **moderate(text, str(data.get("force_guard", "")).lower() in ("1", "true")))
 
+        return jsonify({
+
+            "error": "Maximum 4096 characters allowed."
+
+        }), 400
+
+    return jsonify(
+
+        type="text",
+
+        text=text,
+
+        **moderate(text, force)
+
+    )
 
 @app.errorhandler(413)
 def file_too_large(error):
@@ -547,6 +490,6 @@ if __name__ == "__main__":
         print("=============================\n")
         print("Qwen3Guard verdict, category and device:", judge(sample))
     elif "--demo" in sys.argv:
-        demo()
+        demo()  
     else:
         app.run(host="127.0.0.1", debug=False)
